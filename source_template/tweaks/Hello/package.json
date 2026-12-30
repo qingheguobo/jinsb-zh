@@ -1,0 +1,15 @@
+{
+  "id": "com.example.hello",
+  "name": "Hello",
+  "version": "1.0",
+  "author": "You",
+  "section": "示例",
+  "description": "用一句话说明这个插件的功能。",
+  "prefs": [
+    { "key": "enabled", "title": "一个开关", "kind": "switch", "default": true },
+    { "key": "amount", "title": "一个滑杆", "kind": "slider", "default": 50, "min": 0, "max": 100, "step": 1 },
+    { "key": "text", "title": "一个文本框", "kind": "text", "default": "hello" },
+    { "key": "mode", "title": "一个选项", "kind": "choice", "default": "一", "options": ["一", "二", "三"] },
+    { "kind": "note", "title": "设置下方的一行说明。" }
+  ]
+}

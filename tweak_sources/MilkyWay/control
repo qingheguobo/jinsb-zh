@@ -1,0 +1,9 @@
+Package: com.milkyway.reborn
+Name: MilkyWay Reborn
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: 适用于 iOS 17-18 与 26 的窗口化多任务。akusio 的 MilkyWay2 的现代重写版。
+Maintainer: MilkyWay Reborn
+Author: MilkyWay Reborn
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000)

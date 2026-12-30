@@ -1,0 +1,55 @@
+name: 构建未签名 IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 选择最新 Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)
+          echo "使用 $XCODE"
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+
+      - name: 重新生成 Atria 和 MilkyWay 汇编（汉化编辑器界面）
+        run: |
+          git clone --depth 1 https://github.com/theos/theos.git "$RUNNER_TEMP/theos"
+          export THEOS="$RUNNER_TEMP/theos"
+          zsh tools/add_tweak.sh tweak_sources/Atria
+          zsh tools/add_tweak.sh tweak_sources/MilkyWay
+
+      - name: 生成内置软件源
+        run: python3 tools/make_source.py source --inline jinsb/default_source.json
+
+      - name: 构建未签名的 .app
+        run: |
+          xcodebuild -project jinsb.xcodeproj -scheme jinsb \
+            -configuration Release -sdk iphoneos \
+            -derivedDataPath build \
+            ARCHS=arm64e ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: 打包成 IPA
+        run: |
+          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -n 1)
+          test -n "$APP"
+          rm -rf Payload jinsb-zh-unsigned.ipa
+          mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry jinsb-zh-unsigned.ipa Payload
+          ls -lh jinsb-zh-unsigned.ipa
+
+      - name: 上传 IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: jinsb-zh-unsigned
+          path: jinsb-zh-unsigned.ipa
